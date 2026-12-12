@@ -9,6 +9,7 @@ import 'package:imposter_party/core/services/providers.dart';
 import 'package:imposter_party/domain/entities/game_session.dart';
 import 'package:imposter_party/domain/entities/player.dart';
 import 'package:imposter_party/features/reveal/widgets/flip_secret_card.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -190,4 +191,33 @@ void main() {
     await tester.tap(find.text('High'));
     await pumpFrames(tester);
   });
+
+  testWidgets(
+    'Setup back button returns to Home after returning from Reveal via go',
+    (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(430, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(buildApp());
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(AppConstants.splashDuration);
+      await pumpFrames(tester, duration: const Duration(milliseconds: 800));
+
+      await tester.tap(find.text('PLAY GAME'));
+      await pumpFrames(tester);
+      expect(find.text('GAME SETUP'), findsOneWidget);
+
+      await tester.tap(find.text('START MISSION'));
+      await pumpFrames(tester);
+      expect(find.text('SECRET BRIEFING'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back to Setup'));
+      await pumpFrames(tester);
+      expect(find.text('GAME SETUP'), findsOneWidget);
+
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+      await pumpFrames(tester, duration: const Duration(milliseconds: 800));
+      expect(find.text('PLAY GAME'), findsOneWidget);
+    },
+  );
 }

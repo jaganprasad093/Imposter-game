@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/services/router_service.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/game_settings.dart';
@@ -77,7 +78,7 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('SETTINGS'),
         leading: IconButton(
           icon: const Icon(LucideIcons.arrowLeft),
-          onPressed: () => context.pop(),
+          onPressed: () => context.popOrGoHome(),
         ),
       ),
       body: FloatingParticlesBackground(

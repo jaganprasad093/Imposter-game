@@ -81,6 +81,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   );
 });
 
+/// Safe back navigation helpers when a route may be at the root of the stack.
+extension SafeGoRouterNavigation on BuildContext {
+  /// Pops the current route if possible, otherwise navigates to [AppRoutes.home].
+  void popOrGoHome() {
+    if (canPop()) {
+      pop();
+    } else {
+      go(AppRoutes.home);
+    }
+  }
+}
+
 CustomTransitionPage<void> _buildTransitionPage({
   required LocalKey key,
   required Widget child,

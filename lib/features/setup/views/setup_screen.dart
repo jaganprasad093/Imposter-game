@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/services/router_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/game_validators.dart';
 import '../../../domain/entities/custom_word_pack.dart';
@@ -45,7 +46,7 @@ class SetupScreen extends ConsumerWidget {
         title: const Text('GAME SETUP'),
         leading: IconButton(
           icon: const Icon(LucideIcons.arrowLeft),
-          onPressed: () => context.pop(),
+          onPressed: () => context.popOrGoHome(),
         ),
       ),
       body: FloatingParticlesBackground(
