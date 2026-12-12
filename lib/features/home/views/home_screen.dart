@@ -26,8 +26,8 @@ import '../viewmodels/home_viewmodel.dart';
 import '../widgets/how_to_play_sheet.dart';
 import '../widgets/stats_summary_card.dart';
 
-/// Main landing screen: top utility bar, orbiting emblem, rotating
-/// tagline, primary CTA, rules entry, and arena stats.
+/// Main landing screen with staggered entrance, orbiting emblem, rotating
+/// tagline, primary actions, and arena statistics.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -38,8 +38,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen>
     with SingleTickerProviderStateMixin {
   static const List<String> _taglines = <String>[
-    'One secret word.',
-    'Hidden imposters.',
+    'One secret word. Hidden imposters.',
+    'Drop a clue. Read the room.',
     'Trust nobody at the table.',
   ];
 
@@ -54,7 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       vsync: this,
       duration: const Duration(seconds: 8),
     )..repeat();
-    _taglineTimer = Timer.periodic(const Duration(milliseconds: 2800), (_) {
+    _taglineTimer = Timer.periodic(const Duration(milliseconds: 3000), (_) {
       if (mounted) {
         _taglineIndex.value = (_taglineIndex.value + 1) % _taglines.length;
       }
@@ -78,13 +78,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final AppPalette palette = ref.watch(paletteProvider);
     final HomeState homeState = ref.watch(homeViewModelProvider);
+    final bool soundEnabled = ref.watch(
+      settingsViewModelProvider.select((s) => s.settings.soundEnabled),
+    );
     final double intensity = ref.watch(
       settingsViewModelProvider.select(
         (s) => s.settings.animationIntensity.multiplier,
       ),
-    );
-    final bool soundEnabled = ref.watch(
-      settingsViewModelProvider.select((s) => s.settings.soundEnabled),
     );
     final bool animate = intensity > 0;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -96,98 +96,143 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         palette: palette,
         intensity: intensity,
         child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    StaggeredReveal(
-                      animate: animate,
-                      offsetY: -16,
-                      child: _buildTopBar(palette, textTheme, soundEnabled),
-                    ),
-                    const SizedBox(height: 14),
-                    StaggeredReveal(
-                      animate: animate,
-                      delay: delay(100),
-                      duration: const Duration(milliseconds: 850),
-                      offsetY: 0,
-                      child: Center(child: _buildEmblem(palette, intensity)),
-                    ),
-                    const SizedBox(height: 6),
-                    StaggeredReveal(
-                      animate: animate,
-                      delay: delay(260),
-                      child: ShimmerTitle(
-                        text: AppConstants.appName,
-                        colors: <Color>[
-                          palette.textPrimary,
-                          palette.secondary,
-                          palette.primary,
-                          palette.textPrimary,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, constraints.maxHeight - 38),
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          StaggeredReveal(
+                            animate: animate,
+                            offsetY: -12,
+                            child: _buildTopBar(
+                              palette,
+                              textTheme,
+                              soundEnabled,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              StaggeredReveal(
+                                animate: animate,
+                                delay: delay(80),
+                                duration: const Duration(milliseconds: 750),
+                                offsetY: 0,
+                                child: Center(
+                                  child: _buildEmblem(palette, intensity),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              StaggeredReveal(
+                                animate: animate,
+                                delay: delay(180),
+                                child: ShimmerTitle(
+                                  text: AppConstants.appName,
+                                  colors: <Color>[
+                                    palette.textPrimary,
+                                    palette.secondary,
+                                    palette.primary,
+                                    palette.textPrimary,
+                                  ],
+                                  style: textTheme.displayLarge?.copyWith(
+                                    fontSize: 40,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              StaggeredReveal(
+                                animate: animate,
+                                delay: delay(260),
+                                child: _buildTagline(palette, textTheme),
+                              ),
+                              const SizedBox(height: 28),
+                              StaggeredReveal(
+                                animate: animate,
+                                delay: delay(340),
+                                child: PulsingGlow(
+                                  color: palette.primary,
+                                  borderRadius: 22,
+                                  child: AnimatedGradientButton(
+                                    label: 'PLAY GAME',
+                                    icon: LucideIcons.play,
+                                    palette: palette,
+                                    height: 62,
+                                    borderRadius: 22,
+                                    onPressed: () {
+                                      _feedback(HapticType.medium);
+                                      context.push(AppRoutes.setup);
+                                    },
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              StaggeredReveal(
+                                animate: animate,
+                                delay: delay(420),
+                                child: Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: _ActionCard(
+                                        palette: palette,
+                                        icon: LucideIcons.bookOpen,
+                                        iconColor: palette.secondary,
+                                        label: 'HOW TO PLAY',
+                                        onTap: () {
+                                          _feedback(HapticType.light);
+                                          HowToPlaySheet.show(context, palette);
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: _ActionCard(
+                                        palette: palette,
+                                        icon: LucideIcons.slidersHorizontal,
+                                        iconColor: palette.primary,
+                                        label: 'SETTINGS',
+                                        onTap: () {
+                                          _feedback(HapticType.light);
+                                          context.push(AppRoutes.settings);
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 22),
+                          StaggeredReveal(
+                            animate: animate,
+                            delay: delay(500),
+                            child: StatsSummaryCard(
+                              palette: palette,
+                              statistics: homeState.statistics,
+                              isLoading: homeState.isLoading,
+                              errorMessage: homeState.errorMessage,
+                              onRetry: () => ref
+                                  .read(homeViewModelProvider.notifier)
+                                  .refresh(),
+                            ),
+                          ),
                         ],
-                        style: textTheme.displayLarge?.copyWith(fontSize: 40),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    StaggeredReveal(
-                      animate: animate,
-                      delay: delay(360),
-                      child: _buildTagline(palette, textTheme),
-                    ),
-                    const SizedBox(height: 26),
-                    StaggeredReveal(
-                      animate: animate,
-                      delay: delay(460),
-                      child: PulsingGlow(
-                        enabled: animate,
-                        color: palette.primary,
-                        borderRadius: 20,
-                        child: AnimatedGradientButton(
-                          label: 'PLAY GAME',
-                          icon: LucideIcons.play,
-                          palette: palette,
-                          height: 62,
-                          borderRadius: 20,
-                          onPressed: () {
-                            _feedback(HapticType.medium);
-                            context.push(AppRoutes.setup);
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    StaggeredReveal(
-                      animate: animate,
-                      delay: delay(560),
-                      child: _HowToPlayCard(
-                        palette: palette,
-                        onTap: () {
-                          _feedback(HapticType.light);
-                          HowToPlaySheet.show(context, palette);
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    StaggeredReveal(
-                      animate: animate,
-                      delay: delay(660),
-                      child: StatsSummaryCard(
-                        palette: palette,
-                        statistics: homeState.statistics,
-                        isLoading: homeState.isLoading,
-                        errorMessage: homeState.errorMessage,
-                        onRetry: () =>
-                            ref.read(homeViewModelProvider.notifier).refresh(),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),
@@ -205,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: palette.surfaceElevated.withValues(alpha: 0.7),
+            color: palette.surfaceElevated.withValues(alpha: 0.72),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: palette.glassBorder),
           ),
@@ -213,54 +258,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(LucideIcons.users, size: 14, color: palette.secondary),
-              const SizedBox(width: 6),
-              Text('PASS & PLAY • 3–12', style: textTheme.labelSmall),
+              const SizedBox(width: 7),
+              Text(
+                'PASS & PLAY • ${AppConstants.minPlayers}–${AppConstants.maxPlayers} PLAYERS',
+                style: textTheme.labelSmall,
+              ),
             ],
           ),
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _TopIconButton(
-              palette: palette,
-              icon: soundEnabled ? LucideIcons.volume2 : LucideIcons.volumeX,
-              iconColor: soundEnabled
-                  ? palette.textPrimary
-                  : palette.textSecondary,
-              tooltip: soundEnabled ? 'Mute Sound' : 'Unmute Sound',
-              onTap: () => ref
-                  .read(settingsViewModelProvider.notifier)
-                  .toggleSound(!soundEnabled),
+        PressableScale(
+          onTap: () => ref
+              .read(settingsViewModelProvider.notifier)
+              .toggleSound(!soundEnabled),
+          child: Tooltip(
+            message: soundEnabled ? 'Mute sound' : 'Unmute sound',
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: palette.surfaceElevated.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: palette.glassBorder),
+              ),
+              child: Icon(
+                soundEnabled ? LucideIcons.volume2 : LucideIcons.volumeX,
+                size: 19,
+                color: soundEnabled
+                    ? palette.textPrimary
+                    : palette.textSecondary,
+              ),
             ),
-            const SizedBox(width: 10),
-            _TopIconButton(
-              palette: palette,
-              icon: LucideIcons.settings,
-              iconColor: palette.textPrimary,
-              tooltip: 'Settings',
-              onTap: () {
-                _feedback(HapticType.light);
-                context.push(AppRoutes.settings);
-              },
-            ),
-          ],
+          ),
         ),
       ],
     );
   }
 
   Widget _buildEmblem(AppPalette palette, double intensity) {
-    final bool animate = intensity > 0;
     return SizedBox(
-      width: 184,
-      height: 184,
+      width: 204,
+      height: 204,
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
           // Soft radial halo behind the emblem.
           Container(
-            width: 184,
-            height: 184,
+            width: 204,
+            height: 204,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
@@ -273,7 +316,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
           OrbitRing(
             animation: _loop,
-            size: 162,
+            size: 178,
             ringColor: palette.secondary,
             crewColor: palette.textPrimary,
             imposterColor: palette.accentPink,
@@ -294,18 +337,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             child: Hero(
               tag: 'imposter_emblem',
               child: PulsingGlow(
-                enabled: animate,
                 color: palette.primary,
-                borderRadius: 26,
+                borderRadius: 28,
                 child: Container(
                   width: 82,
                   height: 82,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(28),
                     gradient: palette.primaryGradient,
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.24),
-                      width: 1.4,
+                      width: 1.5,
                     ),
                   ),
                   child: Icon(
@@ -329,13 +371,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         valueListenable: _taglineIndex,
         builder: (BuildContext context, int index, Widget? _) {
           return AnimatedSwitcher(
-            duration: const Duration(milliseconds: 450),
+            duration: const Duration(milliseconds: 420),
             transitionBuilder: (Widget child, Animation<double> anim) {
               return FadeTransition(
                 opacity: anim,
                 child: SlideTransition(
                   position: Tween<Offset>(
-                    begin: const Offset(0, 0.5),
+                    begin: const Offset(0, 0.45),
                     end: Offset.zero,
                   ).animate(anim),
                   child: child,
@@ -358,97 +400,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 }
 
-class _TopIconButton extends StatelessWidget {
-  const _TopIconButton({
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
     required this.palette,
     required this.icon,
     required this.iconColor,
-    required this.tooltip,
+    required this.label,
     required this.onTap,
   });
 
   final AppPalette palette;
   final IconData icon;
   final Color iconColor;
-  final String tooltip;
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return PressableScale(
-      onTap: onTap,
-      child: Tooltip(
-        message: tooltip,
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: palette.surfaceElevated.withValues(alpha: 0.75),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: palette.glassBorder),
-          ),
-          child: Icon(icon, size: 19, color: iconColor),
-        ),
-      ),
-    );
-  }
-}
-
-class _HowToPlayCard extends StatelessWidget {
-  const _HowToPlayCard({
-    required this.palette,
-    required this.onTap,
-  });
-
-  final AppPalette palette;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
     return PressableScale(
       onTap: onTap,
       child: GlassCard(
         palette: palette,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
         borderRadius: 18,
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: palette.secondary.withValues(alpha: 0.14),
-                border: Border.all(
-                  color: palette.secondary.withValues(alpha: 0.3),
-                ),
+                shape: BoxShape.circle,
+                color: iconColor.withValues(alpha: 0.16),
               ),
-              child: Icon(
-                LucideIcons.bookOpen,
-                size: 18,
-                color: palette.secondary,
-              ),
+              child: Icon(icon, size: 16, color: iconColor),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'HOW TO PLAY',
-                    style: textTheme.labelLarge?.copyWith(fontSize: 13),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '4 quick rules • 30 sec setup',
-                    style: textTheme.bodyMedium?.copyWith(fontSize: 12),
-                  ),
-                ],
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 13),
               ),
-            ),
-            Icon(
-              LucideIcons.chevronRight,
-              size: 18,
-              color: palette.textSecondary,
             ),
           ],
         ),
