@@ -16,18 +16,5 @@ abstract final class AppConstants {
   static const Duration splashDuration = Duration(milliseconds: 2200);
   static const Duration holdRevealDuration = Duration(milliseconds: 450);
 
-  static const List<String> defaultPlayerNames = <String>[
-    'Nova',
-    'Cipher',
-    'Vex',
-    'Echo',
-    'Orion',
-    'Kairo',
-    'Lyra',
-    'Zeph',
-    'Nyx',
-    'Pulse',
-    'Soren',
-    'Astra',
-  ];
+  static String defaultPlayerName(int index) => 'Player ${index + 1}';
 }

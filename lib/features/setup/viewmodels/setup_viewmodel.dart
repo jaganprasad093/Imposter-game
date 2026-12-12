@@ -51,11 +51,7 @@ class SetupViewModel extends Notifier<SetupState> {
     final List<String> updatedNames = List<String>.from(state.playerNames);
 
     while (updatedNames.length < clampedCount) {
-      final int idx = updatedNames.length;
-      final String fallback = idx < AppConstants.defaultPlayerNames.length
-          ? AppConstants.defaultPlayerNames[idx]
-          : 'Player ${idx + 1}';
-      updatedNames.add(fallback);
+      updatedNames.add(AppConstants.defaultPlayerName(updatedNames.length));
     }
     while (updatedNames.length > clampedCount) {
       updatedNames.removeLast();

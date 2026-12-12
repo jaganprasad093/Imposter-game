@@ -19,7 +19,7 @@ class SetupState {
 
   factory SetupState.initial() {
     return SetupState(
-      playerNames: AppConstants.defaultPlayerNames.take(4).toList(),
+      playerNames: List<String>.generate(4, AppConstants.defaultPlayerName),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -23,11 +24,19 @@ class PlayerCardTile extends StatefulWidget {
 
 class _PlayerCardTileState extends State<PlayerCardTile> {
   late final TextEditingController _controller;
+  late final FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.name);
+    _focusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -43,6 +52,8 @@ class _PlayerCardTileState extends State<PlayerCardTile> {
 
   @override
   void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -58,9 +69,26 @@ class _PlayerCardTileState extends State<PlayerCardTile> {
     return accents[index % accents.length];
   }
 
+  void _focusAndSelectAll() {
+    _focusNode.requestFocus();
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _controller.text.length,
+    );
+  }
+
+  void _clearName() {
+    _controller.clear();
+    widget.onChanged('');
+    _focusNode.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final Color accent = _avatarColor(widget.palette, widget.index);
+    final bool isFocused = _focusNode.hasFocus;
+    final bool showClear = isFocused && _controller.text.isNotEmpty;
+
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.92, end: 1.0),
       duration: Duration(milliseconds: 220 + (widget.index * 25).clamp(0, 200)),
@@ -73,7 +101,10 @@ class _PlayerCardTileState extends State<PlayerCardTile> {
         decoration: BoxDecoration(
           color: widget.palette.surfaceElevated.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: accent.withValues(alpha: 0.35)),
+          border: Border.all(
+            color: isFocused ? accent : accent.withValues(alpha: 0.35),
+            width: isFocused ? 1.5 : 1,
+          ),
         ),
         child: Row(
           children: <Widget>[
@@ -98,7 +129,9 @@ class _PlayerCardTileState extends State<PlayerCardTile> {
             Expanded(
               child: TextField(
                 controller: _controller,
+                focusNode: _focusNode,
                 onChanged: widget.onChanged,
+                textInputAction: TextInputAction.next,
                 maxLength: 18,
                 style: Theme.of(context).textTheme.titleMedium,
                 decoration: InputDecoration(
@@ -112,6 +145,18 @@ class _PlayerCardTileState extends State<PlayerCardTile> {
                   hintText: 'Player ${widget.index + 1}',
                 ),
               ),
+            ),
+            IconButton(
+              tooltip: showClear ? 'Clear name' : 'Edit name',
+              onPressed: showClear ? _clearName : _focusAndSelectAll,
+              icon: Icon(
+                showClear ? LucideIcons.x : LucideIcons.pencil,
+                size: 16,
+                color: isFocused
+                    ? widget.palette.textPrimary
+                    : widget.palette.textSecondary,
+              ),
+              visualDensity: VisualDensity.compact,
             ),
           ],
         ),
