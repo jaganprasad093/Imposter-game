@@ -1,11 +1,11 @@
 {
-    "name": "imposter_party",
-    "short_name": "imposter_party",
+    "name": "Imposter Party",
+    "short_name": "Imposter Party",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#111827",
+    "theme_color": "#111827",
+    "description": "A local pass-and-play Imposter Party Game.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
