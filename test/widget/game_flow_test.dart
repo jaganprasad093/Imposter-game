@@ -37,6 +37,13 @@ void main() {
     await tester.pump(duration);
   }
 
+  Future<void> pumpPastSplash(WidgetTester tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(AppConstants.splashDuration);
+    await pumpFrames(tester, duration: const Duration(milliseconds: 800));
+  }
+
   testWidgets(
     'Full game flow: Splash -> Home -> Setup -> Reveal -> Gameplay -> Voting -> Results -> Replay',
     (WidgetTester tester) async {
@@ -174,9 +181,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(430, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(buildApp());
-    await tester.pump(AppConstants.splashDuration);
-    await pumpFrames(tester);
+    await pumpPastSplash(tester);
 
     await tester.tap(find.text('SETTINGS'));
     await pumpFrames(tester);
@@ -198,10 +203,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(430, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(buildApp());
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pump(AppConstants.splashDuration);
-      await pumpFrames(tester, duration: const Duration(milliseconds: 800));
+      await pumpPastSplash(tester);
 
       await tester.tap(find.text('PLAY GAME'));
       await pumpFrames(tester);
