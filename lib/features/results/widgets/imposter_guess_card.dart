@@ -39,7 +39,7 @@ class ImposterGuessCard extends StatelessWidget {
             child: NeonBadge(
               label: 'FINAL CHANCE • ${categoryLabel.toUpperCase()}',
               color: palette.accentPink,
-              icon: LucideIcons.sparkles,
+              // icon: LucideIcons.sparkles,
             ),
           ),
           const SizedBox(height: 18),

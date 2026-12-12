@@ -88,8 +88,8 @@ class _CustomPackSheetState extends State<CustomPackSheet> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Icon(LucideIcons.sparkles, color: widget.palette.secondary),
-                  const SizedBox(width: 10),
+                  // Icon(LucideIcons.sparkles, color: widget.palette.secondary),
+                  // const SizedBox(width: 10),
                   Text(
                     widget.existingPack == null
                         ? 'Create Custom Word Pack'

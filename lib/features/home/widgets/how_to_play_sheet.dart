@@ -42,8 +42,8 @@ class HowToPlaySheet extends StatelessWidget {
               const SizedBox(height: 20),
               Row(
                 children: <Widget>[
-                  Icon(LucideIcons.sparkles, color: palette.secondary),
-                  const SizedBox(width: 10),
+                  // Icon(LucideIcons.sparkles, color: palette.secondary),
+                  // const SizedBox(width: 10),
                   Text(
                     'How to Play',
                     style: Theme.of(context).textTheme.headlineMedium,
